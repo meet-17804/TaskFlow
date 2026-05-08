@@ -1,64 +1,124 @@
 import { useState } from "react";
 import axios from "axios";
 
-function Register (){
+import {
+  Link,
+  useNavigate,
+} from "react-router-dom";
 
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+import Button from "../UI/button";
+import Input from "../UI/Input";
 
-    const handleRegister = async (e) => {
+function Register() {
+  const navigate = useNavigate();
+
+  const [loading, setLoading] = useState(false);
+
+  const [error, setError] = useState("");
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleRegister = async (e) => {
     e.preventDefault();
 
+    setLoading(true);
+
     try {
-     const res = await axios.post(
-       "http://localhost:5000/auth/register",
-       {
-         name,
-         email,
-         password
-       }
-     );
-     alert("Registration successful");
+      await axios.post(
+        "http://localhost:5000/auth/register",
+        formData
+      );
 
-      } catch (err) {
-     console.log(err);
-     alert("Registration failed");
-   }
- };
+      navigate("/login");
 
- return (
-  <div className="flex justify-center items-center h-screen">
-    <form  onSubmit={handleRegister} className="bg-white p-8 rounded-xl shadow w-96">
-      <h2 className="text-2xl mb-6 font-bold">Register</h2>
+    } catch (err) {
+      setError("Registration failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    <input
-       type="text"
-       placeholder="Name"
-       className="w-full mb-4 p-2 border rounded"
-       onChange={(e)=>setName(e.target.value)}
-     />
+  return (
+    <div className="min-h-screen bg-[#f7f8fa] flex items-center justify-center p-8">
 
-     <input
-       type="email"
-       placeholder="Email"
-       className="w-full mb-4 p-2 border rounded"
-       onChange={(e)=>setEmail(e.target.value)}
-     />
+      <div className="w-full max-w-md bg-white border border-gray-200 rounded-[28px] shadow-sm p-10">
 
-     <input
-       type="password"
-       placeholder="Password"
-       className="w-full mb-4 p-2 border rounded"
-       onChange={(e)=>setPassword(e.target.value)}
-     />
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            Create account
+          </h1>
 
-     <button className="w-full bg-indigo-600 text-white p-2 rounded">
-       Register
-     </button>
-     </form>
-  </div>
- );
+          <p className="text-gray-500">
+            Start managing work beautifully.
+          </p>
+        </div>
+
+        <form onSubmit={handleRegister} className="space-y-5">
+
+          <Input
+            label="Full Name"
+            name="name"
+            placeholder="Meet Patel"
+            onChange={handleChange}
+          />
+
+          <Input
+            label="Email"
+            type="email"
+            name="email"
+            placeholder="meet@example.com"
+            onChange={handleChange}
+          />
+
+          <Input
+            label="Password"
+            type="password"
+            name="password"
+            placeholder="••••••••"
+            onChange={handleChange}
+          />
+
+          {error && (
+            <div className="rounded-2xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-600">
+              {error}
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            className="w-full"
+          >
+            {loading ? "Creating account..." : "Create Account"}
+          </Button>
+
+        </form>
+
+        <p className="mt-8 text-center text-sm text-gray-500">
+          Already have an account? {" "}
+
+          <Link
+            to="/login"
+            className="text-indigo-600 hover:text-indigo-700 font-medium"
+          >
+            Login
+          </Link>
+        </p>
+
+      </div>
+
+    </div>
+  );
 }
 
 export default Register;

@@ -4,7 +4,7 @@ function TodoCard({task}) {
    <div className="bg-white p-5 rounded-xl shadow">
 
       <h2 className="text-xl font-semibold">
-         {task.title}
+         {task.task}
       </h2>
 
       <p className="mt-2">

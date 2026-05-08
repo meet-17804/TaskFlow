@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
-import { useDispatch } from "react-redux";
 
 import {
   loginStart,
@@ -8,64 +9,142 @@ import {
   loginFailure,
 } from "../features/auth/authSlice";
 
+import Button from "../UI/button";
+import Input from "../UI/Input";
+
 function Login() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
- const [email, setEmail] = useState("");
- const [password, setPassword] = useState("");
+  const { token, isLoading, error } = useSelector(
+    (state) => state.auth
+  );
 
- const dispatch = useDispatch();
- const handleLogin = async (e) => {
-   e.preventDefault();
-   dispatch(loginStart());
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-   try {
-     const res = await axios.post("http://localhost:5000/auth/login", {
-       email,
-       password
-     });
+  useEffect(() => {
+    if (token) {
+      navigate("/dashboard");
+    }
+  }, [token, navigate]);
 
-     dispatch(loginSuccess(res.data.token));
+  const handleLogin = async (e) => {
+    e.preventDefault();
 
-     // save token
-     localStorage.setItem("token", res.data.token);
+    dispatch(loginStart());
 
-     alert("Login successful");
+    try {
+      const res = await axios.post(
+        "http://localhost:5000/auth/login",
+        {
+          email,
+          password,
+        }
+      );
 
-   } catch (err) {
-     dispatch(loginFailure(err.message));
-     alert("Login failed");
-   }
- };
+      dispatch(loginSuccess(res.data.token));
 
- return (
-  <div className="flex justify-center items-center h-screen">
+      navigate("/dashboard");
 
-   <form onSubmit={handleLogin} className="bg-white p-8 rounded-xl shadow w-96">
+    } catch (err) {
+      dispatch(
+        loginFailure("Invalid email or password")
+      );
+    }
+  };
 
-     <h2 className="text-2xl mb-6 font-bold">Login</h2>
+  return (
+    <div className="min-h-screen bg-[#f7f8fa] grid lg:grid-cols-2">
 
-     <input
-       type="email"
-       placeholder="Email"
-       className="w-full mb-4 p-2 border rounded"
-       onChange={(e)=>setEmail(e.target.value)}
-     />
+      <div className="hidden lg:flex flex-col justify-between bg-[#111827] text-white p-14">
 
-     <input
-       type="password"
-       placeholder="Password"
-       className="w-full mb-4 p-2 border rounded"
-       onChange={(e)=>setPassword(e.target.value)}
-     />
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-600 flex items-center justify-center font-bold text-lg">
+            T
+          </div>
 
-     <button type="submit" className="w-full bg-indigo-600 text-white p-2 rounded">
-       Login
-     </button>
+          <span className="text-xl font-semibold">
+            TaskFlow
+          </span>
+        </div>
 
-   </form>
+        <div>
+          <h1 className="text-5xl font-bold leading-tight mb-6 max-w-xl">
+            Organize tasks with focus and clarity.
+          </h1>
 
-  </div>
- );
+          <p className="text-lg text-gray-300 max-w-lg leading-relaxed">
+            A calm, modern productivity workspace inspired by Notion and Linear.
+          </p>
+        </div>
+
+      </div>
+
+      <div className="flex items-center justify-center p-8">
+
+        <div className="w-full max-w-md bg-white border border-gray-200 rounded-[28px] shadow-sm p-10">
+
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">
+              Welcome back
+            </h2>
+
+            <p className="text-gray-500">
+              Login to continue to your workspace.
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-5">
+
+            <Input
+              label="Email"
+              type="email"
+              placeholder="meet@example.com"
+              value={email}
+              onChange={(e)=>setEmail(e.target.value)}
+            />
+
+            <Input
+              label="Password"
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e)=>setPassword(e.target.value)}
+            />
+
+            {error && (
+              <div className="rounded-2xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-600">
+                {error}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full"
+            >
+              {isLoading ? "Logging in..." : "Login"}
+            </Button>
+
+          </form>
+
+          <p className="mt-8 text-center text-sm text-gray-500">
+            Don’t have an account? {" "}
+
+            <Link
+              to="/register"
+              className="text-indigo-600 hover:text-indigo-700 font-medium"
+            >
+              Register
+            </Link>
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+  );
 }
 
 export default Login;

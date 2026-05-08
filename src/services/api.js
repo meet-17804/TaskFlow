@@ -4,12 +4,14 @@ const API = axios.create({
   baseURL: "https://task-manager-api-rt4u.onrender.com",
 });
 
-// Attach token to every request automatically
 API.interceptors.request.use((req) => {
-  const user = JSON.parse(localStorage.getItem("user"));
-  if (user?.token) {
-    req.headers.Authorization = `Bearer ${user.token}`;
+
+  const token = localStorage.getItem("token");
+
+  if (token) {
+    req.headers.Authorization = `Bearer ${token}`;
   }
+
   return req;
 });
 

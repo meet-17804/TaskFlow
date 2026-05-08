@@ -1,47 +1,88 @@
 import { useState } from "react";
+
 import { useDispatch } from "react-redux";
+
 import { createTodo } from "../../features/auth/todos/todoSlice";
 
 function TodoForm() {
 
   const dispatch = useDispatch();
 
-  const [title, setTitle] = useState("");
+  const [task, setTask] = useState("");
+  const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState("Medium");
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!title.trim()) return;
+    if (!task.trim() || !dueDate) return;
 
-    dispatch(createTodo({ title, priority }));
+    dispatch(
+      createTodo({
+        task,
+        dueDate,
+        priority,
+      })
+    );
 
-    setTitle(""); // reset input
+    setTask("");
+    setDueDate("");
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-wrap gap-4"
+    >
 
       <input
         type="text"
         placeholder="Enter task..."
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        className="border p-2 mr-2"
+        value={task}
+        onChange={(e) => setTask(e.target.value)}
+        className="
+          border border-gray-200
+          rounded-2xl
+          px-4 py-3
+          flex-1
+        "
+      />
+
+      <input
+        type="date"
+        value={dueDate}
+        onChange={(e) => setDueDate(e.target.value)}
+        className="
+          border border-gray-200
+          rounded-2xl
+          px-4 py-3
+        "
       />
 
       <select
         value={priority}
         onChange={(e) => setPriority(e.target.value)}
-        className="border p-2 mr-2"
+        className="
+          border border-gray-200
+          rounded-2xl
+          px-4 py-3
+        "
       >
         <option>Low</option>
         <option>Medium</option>
         <option>High</option>
       </select>
 
-      <button className="bg-indigo-600 text-white px-4 py-2">
-        Add
+      <button
+        className="
+          bg-indigo-600
+          hover:bg-indigo-700
+          text-white
+          px-6 py-3
+          rounded-2xl
+        "
+      >
+        Add Task
       </button>
 
     </form>
