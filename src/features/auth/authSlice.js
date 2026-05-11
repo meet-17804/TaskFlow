@@ -21,6 +21,7 @@ const authSlice = createSlice({
       state.isLoading = false;
       state.token = action.payload;
       localStorage.setItem("token", action.payload);
+      console.log(action.payload);
     },
 
     loginFailure: (state, action) => {

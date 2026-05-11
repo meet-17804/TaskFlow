@@ -6,211 +6,251 @@
   Bottom : Due date
            Action buttons               
 */
-import { useState } from "react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 
-import { useDispatch } from "react-redux";
+import { useDispatch }
+from "react-redux";
 
 import {
   deleteTodo,
-  updateTodo,
   toggleTodo,
 } from "../../features/auth/todos/todoSlice";
+
 
 function TodoCard({ task }) {
 
   const dispatch = useDispatch();
 
-  const [isEditing, setIsEditing] = useState(false);
-
-  const [editTask, setEditTask] = useState(
-    task.task || ""
-  );
-
-  const [editDueDate, setEditDueDate] = useState(
-    task.dueDate
-      ? task.dueDate.split("T")[0]
-      : ""
-  );
 
   const handleDelete = () => {
+
     dispatch(deleteTodo(task._id));
+
   };
+
 
   const handleToggle = () => {
+
     dispatch(toggleTodo(task._id));
+
   };
 
-  const handleUpdate = () => {
 
-    if (!editTask.trim()) return;
+  const priorityStyles = {
 
-    dispatch(
-      updateTodo({
-        id: task._id,
-        updatedData: {
-          task: editTask,
-          dueDate: editDueDate,
-        },
-      })
-    );
+    High:
+      "bg-red-100 text-red-700",
 
-    setIsEditing(false);
+    Medium:
+      "bg-yellow-100 text-yellow-700",
+
+    Low:
+      "bg-green-100 text-green-700",
+
   };
+
+
+  const formattedDate =
+    new Date(task.dueDate)
+      .toLocaleDateString();
+
 
   return (
+
     <div className="
       bg-white
       border border-gray-200
       rounded-3xl
       p-6
       shadow-sm
+      hover:shadow-md
+      transition-all
     ">
 
-      {isEditing ? (
+      <div className="
+        flex flex-col lg:flex-row
+        lg:items-start
+        lg:justify-between
+        gap-6
+      ">
 
-        <div className="space-y-4">
+        {/* LEFT CONTENT */}
 
-          <input
-            type="text"
-            value={editTask}
-            onChange={(e) =>
-              setEditTask(e.target.value)
-            }
-            className="
-              w-full
-              border border-gray-200
-              rounded-2xl
-              px-4 py-3
-            "
-          />
+        <div className="flex-1">
 
-          <input
-            type="date"
-            value={editDueDate}
-            onChange={(e) =>
-              setEditDueDate(e.target.value)
-            }
-            className="
-              border border-gray-200
-              rounded-2xl
-              px-4 py-3
-            "
-          />
+          {/* BADGES */}
 
-          <div className="flex gap-3">
+          <div className="
+            flex flex-wrap items-center
+            gap-3 mb-4
+          ">
 
-            <button
-              onClick={handleUpdate}
-              className="
-                bg-indigo-600
-                hover:bg-indigo-700
-                text-white
-                px-5 py-2 rounded-2xl
-              "
-            >
-              Save
-            </button>
+            <span className={`
+              px-3 py-1
+              rounded-full
+              text-xs font-semibold
+              ${priorityStyles[task.priority]}
+            `}>
 
-            <button
-              onClick={() => setIsEditing(false)}
-              className="
-                border border-gray-200
-                px-5 py-2 rounded-2xl
-              "
-            >
-              Cancel
-            </button>
+              {task.priority} Priority
 
-          </div>
+            </span>
 
-        </div>
 
-      ) : (
+            {task.completed ? (
 
-        <div className="flex items-start justify-between gap-6">
+              <span className="
+                px-3 py-1
+                rounded-full
+                text-xs font-semibold
+                bg-green-100
+                text-green-700
+                flex items-center gap-1
+              ">
 
-          <div>
+                <CheckCircle2 size={14} />
 
-            <h3 className="
-              text-lg
-              font-semibold
-              text-gray-900
-              mb-2
-            ">
-              {task.task}
-            </h3>
+                Completed
 
-            <p className="text-sm text-gray-500">
-              Due:
-              {" "}
-              {task.dueDate
-                ? new Date(task.dueDate)
-                    .toLocaleDateString()
-                : "No date"}
-            </p>
-
-            <div className="mt-3">
-
-              <span className={`
-                inline-flex items-center
-                px-3 py-1 rounded-full text-xs font-medium
-                ${
-                  task.completed
-                    ? "bg-green-100 text-green-700"
-                    : "bg-yellow-100 text-yellow-700"
-                }
-              `}>
-                {task.completed
-                  ? "Completed"
-                  : "Pending"}
               </span>
 
-            </div>
+            ) : (
+
+              <span className="
+                px-3 py-1
+                rounded-full
+                text-xs font-semibold
+                bg-gray-100
+                text-gray-700
+                flex items-center gap-1
+              ">
+
+                <Clock3 size={14} />
+
+                Pending
+
+              </span>
+
+            )}
 
           </div>
 
-          <div className="flex gap-3">
 
-            <button
-              onClick={handleToggle}
-              className="
-                border border-gray-200
-                px-4 py-2 rounded-2xl
-              "
-            >
-              {task.completed
-                ? "Undo"
-                : "Complete"}
-            </button>
+          {/* TASK TITLE */}
 
-            <button
-              onClick={() => setIsEditing(true)}
-              className="
-                border border-gray-200
-                px-4 py-2 rounded-2xl
-              "
-            >
-              Edit
-            </button>
+          <h3 className={`
+            text-2xl font-semibold
+            leading-tight
+            ${task.completed
+              ? "line-through text-gray-400"
+              : "text-gray-900"
+            }
+          `}>
 
-            <button
-              onClick={handleDelete}
-              className="
-                bg-red-50
-                text-red-600
-                px-4 py-2 rounded-2xl
-              "
-            >
-              Delete
-            </button>
+            {task.task}
+
+          </h3>
+
+
+          {/* DATE */}
+
+          <div className="
+            flex items-center gap-2
+            mt-4 text-sm text-gray-500
+          ">
+
+            <CalendarDays size={16} />
+
+            Due: {formattedDate}
 
           </div>
 
         </div>
 
-      )}
+
+        {/* ACTIONS */}
+
+        <div className="
+          flex items-center gap-3
+        ">
+
+          {/* COMPLETE */}
+
+          <button
+            onClick={handleToggle}
+            className={`
+              px-5 py-3
+              rounded-2xl
+              text-sm font-medium
+              transition-all
+
+              ${task.completed
+                ? "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                : "bg-green-600 text-white hover:bg-green-700"
+              }
+            `}
+          >
+
+            {task.completed
+              ? "Undo"
+              : "Complete"
+            }
+
+          </button>
+
+
+          {/* EDIT */}
+
+          <button className="
+            w-12 h-12
+            rounded-2xl
+            border border-gray-200
+            flex items-center justify-center
+            hover:bg-gray-100
+            transition-all
+          ">
+
+            <Pencil
+              size={18}
+              className="text-gray-600"
+            />
+
+          </button>
+
+
+          {/* DELETE */}
+
+          <button
+            onClick={handleDelete}
+            className="
+              w-12 h-12
+              rounded-2xl
+              border border-gray-200
+              flex items-center justify-center
+              hover:bg-red-50
+              transition-all
+            "
+          >
+
+            <Trash2
+              size={18}
+              className="text-red-600"
+            />
+
+          </button>
+
+        </div>
+
+      </div>
 
     </div>
+
   );
 }
 

@@ -6,8 +6,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import Button from "../UI/button";
-import Input from "../UI/Input";
+import Button from "../../components/UI/button";
+import Input from "../../components/UI/Input";
 
 function Register() {
   const navigate = useNavigate();

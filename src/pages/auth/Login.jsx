@@ -7,10 +7,10 @@ import {
   loginStart,
   loginSuccess,
   loginFailure,
-} from "../features/auth/authSlice";
+} from "../../features/auth/authSlice";
 
-import Button from "../UI/button";
-import Input from "../UI/Input";
+import Button from "../../components/UI/button";
+import Input from "../../components/UI/Input"
 
 function Login() {
   const dispatch = useDispatch();

@@ -59,19 +59,47 @@ function TodoForm() {
         "
       />
 
-      <select
+    <div>
+
+      <label className="
+      block text-sm font-medium
+      text-gray-700 mb-2
+      ">
+       Priority
+      </label>
+
+       <select
         value={priority}
-        onChange={(e) => setPriority(e.target.value)}
-        className="
-          border border-gray-200
-          rounded-2xl
-          px-4 py-3
-        "
+        onChange={(e) =>
+        setPriority(e.target.value)
+      }
+       className="
+        w-full
+        border border-gray-200
+        rounded-2xl
+        px-4 py-3
+        bg-white
+        focus:outline-none
+        focus:ring-2
+        focus:ring-gray-900
+      "
       >
-        <option>Low</option>
-        <option>Medium</option>
-        <option>High</option>
-      </select>
+
+    <option value="Low">
+      Low
+    </option>
+
+    <option value="Medium">
+      Medium
+    </option>
+
+    <option value="High">
+      High
+    </option>
+
+  </select>
+
+</div>
 
       <button
         className="
