@@ -444,21 +444,44 @@ function Dashboard() {
 
           <div className="grid gap-5">
 
-            {[1, 2, 3].map((item) => (
+          {[1, 2, 3].map((item) => (
 
-              <div
-                key={item}
-                className="
-                  h-32
-                  rounded-3xl
-                  bg-gray-200
-                  animate-pulse
-                "
-              />
+          <div
+           key={item}
+           className="
+           bg-white
+           border
+           border-gray-200
+           rounded-3xl
+            p-6
+            animate-pulse
+           "
+           >
 
-            ))}
+         <div
+          className="
+          h-5
+          w-1/3
+          bg-gray-200
+          rounded-lg
+          mb-4
+         "
+         />
 
-          </div>
+         <div
+         className="
+          h-4
+          w-1/2
+          bg-gray-100
+          rounded-lg
+         "
+         />
+
+       </div>
+
+        ))}
+
+       </div>
 
         ) : pendingCount === 0 ? (
 

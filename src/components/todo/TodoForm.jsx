@@ -4,6 +4,8 @@ import { useDispatch } from "react-redux";
 
 import { createTodo } from "../../features/auth/todos/todoSlice";
 
+import toast from "react-hot-toast";
+
 function TodoForm() {
 
   const dispatch = useDispatch();
@@ -12,22 +14,43 @@ function TodoForm() {
   const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState("Medium");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
 
-    if (!task.trim() || !dueDate) return;
+  e.preventDefault();
 
-    dispatch(
-      createTodo({
-        task,
-        dueDate,
-        priority,
-      })
+  try {
+
+    await dispatch(createTodo({
+
+      task,
+
+      dueDate,
+
+      priority,
+
+    })).unwrap();
+
+
+    toast.success(
+      "Task created successfully"
     );
+
 
     setTask("");
     setDueDate("");
-  };
+    setPriority("Medium");
+
+  }
+
+  catch (error) {
+
+    toast.error(
+      "Failed to create task"
+    );
+
+  }
+
+};
 
   return (
     <form

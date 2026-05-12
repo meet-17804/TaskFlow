@@ -6,6 +6,8 @@
   Bottom : Due date
            Action buttons               
 */
+import { useState } from "react";
+import EditTaskModal from "./EditTaskModal";
 import {
   CalendarDays,
   CheckCircle2,
@@ -22,24 +24,78 @@ import {
   toggleTodo,
 } from "../../features/auth/todos/todoSlice";
 
+import toast from "react-hot-toast";
+
 
 function TodoCard({ task }) {
 
   const dispatch = useDispatch();
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+const handleDelete = async () => {
+
+  const confirmed =
+    window.confirm(
+
+      "Delete this task?"
+
+    );
+
+  if (!confirmed) return;
 
 
-  const handleDelete = () => {
+  try {
 
-    dispatch(deleteTodo(task._id));
+    await dispatch(
+      deleteTodo(task._id)
+    ).unwrap();
 
-  };
+    toast.success(
+      "Task deleted"
+    );
+
+  }
+
+  catch {
+
+    toast.error(
+      "Delete failed"
+    );
+
+  }
+
+};
 
 
-  const handleToggle = () => {
+  const handleToggle = async () => {
 
-    dispatch(toggleTodo(task._id));
+  try {
 
-  };
+    await dispatch(
+      toggleTodo(task._id)
+    ).unwrap();
+
+
+    toast.success(
+
+      task.completed
+        ? "Task reopened"
+        : "Task completed"
+
+    );
+
+  }
+
+  catch {
+
+    toast.error(
+      "Action failed"
+    );
+
+  }
+
+};
 
 
   const priorityStyles = {
@@ -60,7 +116,13 @@ function TodoCard({ task }) {
     new Date(task.dueDate)
       .toLocaleDateString();
 
-
+  const actionButtonClass = `
+  w-12 h-12
+  rounded-2xl
+  border border-gray-200
+  flex items-center justify-center
+  transition-all
+`;
   return (
 
     <div className="
@@ -71,7 +133,7 @@ function TodoCard({ task }) {
       shadow-sm
       hover:shadow-md
       transition-all
-    ">
+     ">
 
       <div className="
         flex flex-col lg:flex-row
@@ -207,14 +269,11 @@ function TodoCard({ task }) {
 
           {/* EDIT */}
 
-          <button className="
-            w-12 h-12
-            rounded-2xl
-            border border-gray-200
-            flex items-center justify-center
-            hover:bg-gray-100
-            transition-all
-          ">
+          <button onClick={() => setIsEditOpen(true)} 
+            className={`
+           ${actionButtonClass}
+           hover:bg-gray-100
+`          }>
 
             <Pencil
               size={18}
@@ -228,15 +287,11 @@ function TodoCard({ task }) {
 
           <button
             onClick={handleDelete}
-            className="
-              w-12 h-12
-              rounded-2xl
-              border border-gray-200
-              flex items-center justify-center
-              hover:bg-red-50
-              transition-all
-            "
-          >
+            className={`
+            ${actionButtonClass}
+           hover:bg-red-50
+`           }
+            >
 
             <Trash2
               size={18}
@@ -248,7 +303,17 @@ function TodoCard({ task }) {
         </div>
 
       </div>
+      <EditTaskModal
 
+       isOpen={isEditOpen}
+
+       onClose={() =>
+       setIsEditOpen(false)
+       }
+
+       task={task}
+
+       />
     </div>
 
   );
