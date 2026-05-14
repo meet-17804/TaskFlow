@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useState } from "react";
 
 import {
   CheckCircle2,
@@ -18,6 +19,13 @@ import { fetchTodos } from "../../features/auth/todos/todoSlice";
 function Dashboard() {
 
   const dispatch = useDispatch();
+  const [search, setSearch] = useState("");
+
+  const [filter, setFilter] = useState("all");
+
+  const [sortBy, setSortBy] = useState("newest");
+
+  const [viewMode, setViewMode] = useState("list");
 
   const {
     todos = [],
@@ -34,32 +42,226 @@ function Dashboard() {
   }, [dispatch]);
 
 
+  
+
   /*
+=========================
+FILTER TODOS
+=========================
+*/
+
+const filteredTodos = todos.filter((todo) => {
+
+  /*
+  SEARCH FILTER
+  */
+
+  const matchesSearch =
+    todo.task
+      ?.toLowerCase()
+      .includes(
+        search.toLowerCase()
+      );
+
+
+  /*
+  STATUS FILTER
+  */
+
+  if (filter === "completed") {
+
+    return (
+      matchesSearch &&
+      todo.completed
+    );
+
+  }
+
+  if (filter === "pending") {
+
+    return (
+      matchesSearch &&
+      !todo.completed
+    );
+
+  }
+
+  if (filter === "high") {
+
+    return (
+      matchesSearch &&
+      todo.priority === "High"
+    );
+
+  }
+
+  return matchesSearch;
+
+});
+
+
+/*
+=========================
+SORT TODOS
+=========================
+*/
+
+const sortedTodos = [...filteredTodos]
+.sort((a, b) => {
+ 
+
+  /*
+  NEWEST FIRST
+  */
+
+  if (sortBy === "newest") {
+
+    return (
+      new Date(b.createdAt)
+      -
+      new Date(a.createdAt)
+    );
+
+  }
+
+
+  /*
+  OLDEST FIRST
+  */
+
+  if (sortBy === "oldest") {
+
+    return (
+      new Date(a.createdAt)
+      -
+      new Date(b.createdAt)
+    );
+
+  }
+
+
+  /*
+  PRIORITY SORT
+  */
+
+  if (sortBy === "priority") {
+
+    const priorityOrder = {
+
+      High: 3,
+
+      Medium: 2,
+
+      Low: 1,
+
+    };
+
+    return (
+      priorityOrder[b.priority]
+      -
+      priorityOrder[a.priority]
+    );
+
+  }
+
+
+  /*
+  DUE DATE SORT
+  */
+
+  if (sortBy === "dueDate") {
+
+    return (
+      new Date(a.dueDate)
+      -
+      new Date(b.dueDate)
+    );
+
+  }
+
+  return 0;
+
+ });
+
+/*
+=========================
+KANBAN GROUPS
+=========================
+*/
+
+const pendingColumn =
+  sortedTodos.filter(
+
+    (todo) =>
+
+      todo.status === "Pending"
+
+      ||
+
+      (
+        !todo.status &&
+        !todo.completed
+      )
+
+);
+
+
+const progressColumn =
+  sortedTodos.filter(
+
+    (todo) =>
+
+      todo.status ===
+      "In Progress"
+
+);
+
+
+const completedColumn =
+  sortedTodos.filter(
+
+    (todo) =>
+
+      todo.status ===
+      "Completed"
+
+      ||
+
+      (
+        !todo.status &&
+        todo.completed
+      )
+
+);
+
+
+ /*
   =========================
   TASK GROUPING
   =========================
   */
 
   const completedTasks =
-    todos.filter(
+    sortedTodos.filter(
       (todo) => todo.completed
     );
 
   const pendingTasks =
-    todos.filter(
+    sortedTodos.filter(
       (todo) => !todo.completed
     );
 
   const overdueTasks =
-    todos.filter((todo) => {
+    sortedTodos.filter((todo) => {
 
       return (
         !todo.completed &&
         new Date(todo.dueDate) < new Date()
       );
 
-    });
+    })
 
+ 
 
   /*
   =========================
@@ -69,6 +271,9 @@ function Dashboard() {
 
   const completedCount =
     completedTasks.length;
+  
+  const totalVisibleTasks =
+   sortedTodos.length;  
 
   const pendingCount =
     pendingTasks.length;
@@ -93,19 +298,69 @@ function Dashboard() {
 
   return (
 
-    <div className="space-y-10">
+<div className="space-y-3">
+  <button
 
-      {/* =========================
-          PAGE HEADER
-      ========================= */}
+    onClick={() =>
+      setViewMode("list")
+    }
 
+    className={`
+      px-5
+      py-2.5
+      rounded-2xl
+      text-sm
+      font-medium
+      transition-all
+
+      ${
+        viewMode === "list"
+
+        ? "bg-indigo-600 text-white"
+
+        : "bg-white border border-gray-200 text-gray-600"
+      }
+    `}
+  >
+
+    List View
+
+  </button>
+
+
+  <button
+
+    onClick={() =>
+      setViewMode("kanban")
+    }
+
+    className={`
+      px-5
+      py-2.5
+      rounded-2xl
+      text-sm
+      font-medium
+      transition-all
+
+      ${
+        viewMode === "kanban"
+
+        ? "bg-indigo-600 text-white"
+
+        : "bg-white border border-gray-200 text-gray-600"
+      }
+    `}
+  >
+
+    Board View
+
+  </button>
       <div className="
-        flex flex-col lg:flex-row
-        lg:items-center
-        lg:justify-between
-        gap-6
-      ">
-
+      flex items-center
+      gap-3
+      mb-8
+     ">
+    </div>  
         <div>
 
           <p className="
@@ -132,19 +387,218 @@ function Dashboard() {
 
         </div>
 
+ {/* =========================
+          PAGE HEADER
+      ========================= */}
 
-        <button className="
-          bg-gray-900
-          hover:bg-black
-          text-white
-          px-6 py-3
-          rounded-2xl
-          font-medium
-          transition-all
-          shadow-sm
-        ">
-          + New Task
-        </button>
+      <div className="
+        flex flex-col lg:flex-row
+        lg:items-center
+        lg:justify-between
+        gap-6
+       ">
+
+        <div className="
+  flex flex-col
+  lg:flex-row
+  gap-4
+  items-start
+  lg:items-center
+  justify-between
+  mb-8
+">
+
+  {/* SEARCH */}
+
+  <div className="w-full lg:max-w-md">
+
+    <input
+
+      type="text"
+
+      placeholder="Search tasks..."
+
+      value={search}
+
+      onChange={(e) =>
+        setSearch(e.target.value)
+      }
+
+      className="
+        w-full
+        rounded-2xl
+        border
+        border-gray-200
+        bg-white
+        px-5
+        py-3
+        text-sm
+        shadow-sm
+        focus:outline-none
+        focus:ring-2
+        focus:ring-indigo-500
+      "
+    />
+
+  </div>
+
+  <div className="
+  flex flex-wrap
+  gap-3
+  mb-8
+">
+
+  {[
+    "all",
+    "pending",
+    "completed",
+    "high",
+  ].map((item) => (
+
+    <button
+
+      key={
+  item === "all"
+    ? "All Tasks"
+
+  : item === "pending"
+    ? "Pending"
+
+  : item === "completed"
+    ? "Completed"
+
+  : "High Priority"
+}
+
+      onClick={() =>
+        setFilter(item)
+      }
+
+      className={`
+        px-5
+        py-2.5
+        rounded-2xl
+        text-sm
+        font-medium
+        transition-all
+
+        ${
+          filter === item
+
+          ? "bg-indigo-600 text-white shadow-md"
+
+          : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+        }
+      `}
+    >
+
+      {item}
+
+    </button>
+
+  ))}
+
+</div>
+<div className="
+  flex items-center
+  justify-between
+  mb-8
+">
+
+  {/* TASK COUNT */}
+
+  <p className="
+    text-sm
+    text-gray-500
+  ">
+
+    Showing
+
+    <span className="
+      font-semibold
+      text-gray-900
+      mx-1
+    ">
+
+      {sortedTodos.length}
+
+    </span>
+
+    tasks
+
+  </p>
+
+
+  {/* ACTIVE FILTER */}
+
+  <div className="
+    text-xs
+    px-3
+    py-1
+    rounded-full
+    bg-indigo-100
+    text-indigo-700
+    font-medium
+  ">
+
+    Active Filter:
+    {" "}
+    {filter}
+
+  </div>
+
+</div>
+
+
+  {/* SORT */}
+
+  <select
+
+    value={sortBy}
+
+    onChange={(e) =>
+      setSortBy(e.target.value)
+    }
+
+    className="
+      rounded-2xl
+      border
+      border-gray-200
+      bg-white
+      px-4
+      py-3
+      text-sm
+      font-medium
+      shadow-sm
+      focus:outline-none
+      focus:ring-2
+      focus:ring-indigo-500
+    "
+  >
+
+    <option value="newest">
+      Newest
+    </option>
+
+    <option value="oldest">
+      Oldest
+    </option>
+
+    <option value="priority">
+      Priority
+    </option>
+
+    <option value="dueDate">
+      Due Date
+    </option>
+
+  </select>
+
+</div>
+
+        
+
+        
 
       </div>
 
@@ -195,7 +649,7 @@ function Dashboard() {
             text-4xl font-bold
             mt-3 text-gray-900
           ">
-            {todos.length}
+            {totalVisibleTasks}
           </h2>
 
         </div>
@@ -360,12 +814,13 @@ function Dashboard() {
 
       </div>
 
-
+    
       {/* =========================
           OVERDUE TASKS
       ========================= */}
-
-      {!isLoading && overdueCount > 0 && (
+      
+      
+      {!isLoading && overdueCount > 0 &&  (
 
         <div className="space-y-5">
 
@@ -414,11 +869,13 @@ function Dashboard() {
         </div>
 
       )}
-
-
+    
+    
       {/* =========================
           PENDING TASKS
       ========================= */}
+
+      {filter !== "completed" && (
 
       <div className="space-y-5">
 
@@ -440,7 +897,7 @@ function Dashboard() {
         </div>
 
 
-        {isLoading ? (
+        {isLoading ? filter !== "completed" &&  (
 
           <div className="grid gap-5">
 
@@ -530,13 +987,14 @@ function Dashboard() {
         )}
 
       </div>
+      )}
 
 
       {/* =========================
           COMPLETED TASKS
       ========================= */}
 
-      {!isLoading && completedCount > 0 && (
+      {!isLoading && completedCount > 0 && filter !== "pending" && (
 
         <div className="space-y-5">
 
@@ -557,7 +1015,7 @@ function Dashboard() {
 
           </div>
 
-
+        
           <div className="grid gap-5">
 
             {completedTasks.map((todo) => (
@@ -566,18 +1024,176 @@ function Dashboard() {
                 key={todo._id}
                 task={todo}
               />
-
+              
             ))}
+          
 
           </div>
 
         </div>
+      
 
       )}
+  
+    
+
+      <div className="
+  grid
+  grid-cols-1
+  lg:grid-cols-3
+  gap-6
+  mt-10
+">
+
+  {/* PENDING */}
+
+  <div className="
+    bg-gray-50
+    rounded-3xl
+    p-5
+  ">
+
+    <div className="
+      flex items-center
+      justify-between
+      mb-5
+    ">
+
+      <h2 className="
+        font-bold
+        text-lg
+      ">
+        Pending
+      </h2>
+
+      <span className="
+        text-sm
+        text-gray-500
+      ">
+        {pendingColumn.length}
+      </span>
 
     </div>
 
-  );
+    <div className="space-y-4">
+
+      {pendingColumn.map((todo) => (
+
+        <TodoCard
+
+          key={todo._id}
+
+          task={todo}
+
+        />
+
+      ))}
+
+    </div>
+
+  </div>
+
+
+  {/* IN PROGRESS */}
+
+  <div className="
+    bg-blue-50
+    rounded-3xl
+    p-5
+  ">
+
+    <div className="
+      flex items-center
+      justify-between
+      mb-5
+    ">
+
+      <h2 className="
+        font-bold
+        text-lg
+      ">
+        In Progress
+      </h2>
+
+      <span className="
+        text-sm
+        text-gray-500
+      ">
+        {progressColumn.length}
+      </span>
+
+    </div>
+
+    <div className="space-y-4">
+
+      {progressColumn.map((todo) => (
+
+        <TodoCard
+
+          key={todo._id}
+
+          task={todo}
+
+        />
+
+      ))}
+
+    </div>
+
+  </div>
+
+
+  {/* COMPLETED */}
+
+  <div className="
+    bg-green-50
+    rounded-3xl
+    p-5
+  ">
+
+    <div className="
+      flex items-center
+      justify-between
+      mb-5
+    ">
+
+      <h2 className="
+        font-bold
+        text-lg
+      ">
+        Completed
+      </h2>
+
+      <span className="
+        text-sm
+        text-gray-500
+      ">
+        {completedColumn.length}
+      </span>
+
+    </div>
+
+      </div>
+    <div className="space-y-4">
+
+      {completedColumn.map((todo) => (
+
+        <TodoCard
+
+          key={todo._id}
+
+          task={todo}
+
+        />
+
+      ))}
+
+    </div>
+  </div>
+</div>
+    
+);
 }
+
 
 export default Dashboard;

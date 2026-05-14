@@ -204,6 +204,7 @@ CREATE TODO
 =========================
 */
 
+
 .addCase(createTodo.fulfilled,
 (state, action) => {
 
@@ -219,6 +220,20 @@ CREATE TODO
 DELETE TODO
 =========================
 */
+.addCase(deleteTodo.pending,
+(state, action) => {
+
+  state.todos =
+    state.todos.filter(
+
+      (todo) =>
+
+        todo._id !==
+        action.meta.arg
+
+    );
+
+})
 
 .addCase(deleteTodo.fulfilled,
 (state, action) => {
@@ -267,6 +282,27 @@ UPDATE TODO
 TOGGLE TODO
 =========================
 */
+.addCase(toggleTodo.pending,
+(state, action) => {
+
+  const todo =
+    state.todos.find(
+
+      (item) =>
+
+        item._id ===
+        action.meta.arg
+
+    );
+
+  if (todo) {
+
+    todo.completed =
+      !todo.completed;
+
+  }
+
+})
 
 .addCase(toggleTodo.fulfilled,
 (state, action) => {

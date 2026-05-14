@@ -13,6 +13,7 @@ function TodoForm() {
   const [task, setTask] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState("Medium");
+  const [status, setStatus] = useState("Pending");
 
 const handleSubmit = async (e) => {
 
@@ -27,6 +28,8 @@ const handleSubmit = async (e) => {
       dueDate,
 
       priority,
+
+      status
 
     })).unwrap();
 
@@ -121,6 +124,41 @@ const handleSubmit = async (e) => {
     </option>
 
   </select>
+
+  <select
+
+  value={status}
+
+  onChange={(e) =>
+    setStatus(e.target.value)
+  }
+
+  className="
+    w-full
+    rounded-2xl
+    border
+    border-gray-200
+    bg-white
+    px-4
+    py-3
+    text-sm
+    font-medium
+  "
+>
+
+  <option value="Pending">
+    Pending
+  </option>
+
+  <option value="In Progress">
+    In Progress
+  </option>
+
+  <option value="Completed">
+    Completed
+  </option>
+
+</select>
 
 </div>
 

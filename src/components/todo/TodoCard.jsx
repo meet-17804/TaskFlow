@@ -31,7 +31,6 @@ function TodoCard({ task }) {
 
   const dispatch = useDispatch();
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [search, setSearch] = useState("");
 
 const handleDelete = async () => {
 
@@ -116,11 +115,15 @@ const handleDelete = async () => {
     new Date(task.dueDate)
       .toLocaleDateString();
 
-  const actionButtonClass = `
-  w-12 h-12
+const actionButtonClass = `
+  h-11
+  px-4
   rounded-2xl
-  border border-gray-200
-  flex items-center justify-center
+  flex items-center
+  justify-center
+  gap-2
+  text-sm
+  font-medium
   transition-all
 `;
   return (
@@ -132,6 +135,7 @@ const handleDelete = async () => {
       p-6
       shadow-sm
       hover:shadow-md
+      hover:-translate-y-1
       transition-all
      ">
 
@@ -245,26 +249,40 @@ const handleDelete = async () => {
           {/* COMPLETE */}
 
           <button
-            onClick={handleToggle}
-            className={`
-              px-5 py-3
-              rounded-2xl
-              text-sm font-medium
-              transition-all
 
-              ${task.completed
-                ? "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                : "bg-green-600 text-white hover:bg-green-700"
-              }
-            `}
-          >
+  onClick={handleToggle}
 
-            {task.completed
-              ? "Undo"
-              : "Complete"
-            }
+  className={`
+    ${actionButtonClass}
 
-          </button>
+    ${
+      task.completed
+
+      ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200"
+
+      : "bg-green-100 text-green-700 hover:bg-green-200"
+    }
+  `}
+>
+
+  {task.completed
+    ? "Reopen"
+    : "Complete"}
+
+</button>
+<p className="
+  text-xs
+  text-gray-400
+  mt-4
+">
+
+  Last updated:
+  {" "}
+  {new Date(
+    task.updatedAt
+  ).toLocaleString()}
+
+</p>
 
 
           {/* EDIT */}
@@ -272,7 +290,9 @@ const handleDelete = async () => {
           <button onClick={() => setIsEditOpen(true)} 
             className={`
            ${actionButtonClass}
-           hover:bg-gray-100
+            bg-gray-200
+            text-gray-700
+            hover:bg-gray-50
 `          }>
 
             <Pencil
@@ -281,6 +301,19 @@ const handleDelete = async () => {
             />
 
           </button>
+          <p className="
+  text-xs
+  text-gray-400
+  mt-4
+">
+
+  Last updated:
+  {" "}
+  {new Date(
+    task.updatedAt
+  ).toLocaleString()}
+
+</p>
 
 
           {/* DELETE */}
@@ -289,16 +322,31 @@ const handleDelete = async () => {
             onClick={handleDelete}
             className={`
             ${actionButtonClass}
-           hover:bg-red-50
+             bg-red-100
+             text-red-700
+             hover:bg-red-50
 `           }
             >
-
+          
             <Trash2
               size={18}
               className="text-red-600"
             />
 
           </button>
+          <p className="
+  text-xs
+  text-gray-400
+  mt-4
+">
+
+  Last updated:
+  {" "}
+  {new Date(
+    task.updatedAt
+  ).toLocaleString()}
+
+</p>
 
         </div>
 
